@@ -11,10 +11,10 @@ class AsyncKafkaProducer:
         def acked(err, event):
             if err is not None:
                 print("Failed to send message to kafka: %s: %s" % (event.value(), str(err)))
-            else:
-                print("Sent message to kafka: %s" % (event.value().decode('utf8')))
+            #else:
+            #    print("Sent message to kafka: %s" % (event.value().decode('utf8')))
 
-        self.producer.produce(topic='binance-topic', value=message, callback=acked)
+        self.producer.produce(topic=topic, value=message, callback=acked)
         self.producer.poll(1)
 
     async def send_message(self, topic, message):

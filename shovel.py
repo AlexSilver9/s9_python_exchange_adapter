@@ -4,6 +4,7 @@ from gc import callbacks
 from async_kafka_producer import AsyncKafkaProducer
 from async_websocket_client_callback import AsyncWebsocketClientCallback
 from async_websocket_client import AsyncWebsocketClient
+from async_kafka_consumer import AsyncKafkaConsumer
 
 class Shovel(AsyncWebsocketClientCallback):
 
@@ -14,7 +15,7 @@ class Shovel(AsyncWebsocketClientCallback):
         self.kafka_producer = AsyncKafkaProducer(kafka_producer_config)
 
     async def on_message(self, message):
-        await self.kafka_producer.send_message('btcusdt', message)
+        await self.kafka_producer.send_message('binance-topic', message)
 
     async def on_connect(self):
         print("WebSocket connected")
@@ -27,8 +28,28 @@ class Shovel(AsyncWebsocketClientCallback):
         print(f"WebSocket error: {error}")
 
 
-if __name__ == "__main__":
+async def main():
     shovel = Shovel()
     client = AsyncWebsocketClient(shovel)
 
-    asyncio.run(client.connect_and_listen())
+    conf = {'bootstrap.servers': 'kafka-service:9092',
+            'group.id': 's9_python_exchange_adapter',
+            'enable.auto.commit': 'false',
+            'auto.offset.reset': 'earliest'}
+    kafka_consumer = AsyncKafkaConsumer(conf)
+
+    consumer_task = asyncio.create_task(kafka_consumer.consume_messages('binance-topic'))
+
+    try:
+        await asyncio.gather(
+            consumer_task,
+            client.connect_and_listen()
+        )
+    except KeyboardInterrupt:
+        print("Shutting down...")
+        consumer_task.cancel()
+        await shovel.kafka_producer.close()
+        await kafka_consumer.stop_consuming()
+
+if __name__ == "__main__":
+    asyncio.run(main())

@@ -15,7 +15,7 @@ class AsyncWebsocketClient:
                 self.loop.add_signal_handler(signal.SIGTERM, self.loop.create_task, websocket.close())
 
                 async for message in websocket:
-                    print(f"Received Websocket Message: {message}")
+                    #print(f"Received Websocket Message: {message}")
                     await self.callback.on_message(message)
         except Exception as e:
             await self.callback.on_error(e)
