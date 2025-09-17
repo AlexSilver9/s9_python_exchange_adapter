@@ -1,0 +1,4 @@
+confluent-kafka>=2.11.1 ; python_version >= "3.12"
+pip-system-certs>=5.2 ; python_version >= "3.12"
+websockets>=15.0.1 ; python_version >= "3.12"
+aiokafka>=0.8.0 ; python_version >= "3.12"
